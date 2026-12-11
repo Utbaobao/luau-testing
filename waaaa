@@ -1,0 +1,57 @@
+(async () => {
+    console.log("[*] Initializing exploit...");
+
+    // 1. Neutralize the Troll permanently
+    if (typeof Troll !== 'undefined') {
+        Troll.show = () => console.log("[*] Troll popup neutralized.");
+        console.log("[+] Troll disabled.");
+    }
+
+    // 2. Ensure Wheel and Player are loaded
+    if (typeof Wheel === 'undefined' || typeof Player === 'undefined') {
+        console.error("[-] Game objects not found. Refresh the page and try again.");
+        return;
+    }
+
+    // 3. Get the current day's wheel board
+    const board = Wheel.board();
+    const slots = board.slots;
+
+    // 4. Find the absolute best reward (highest value)
+    let bestSlot = slots[0];
+    let maxVal = 0;
+
+    for (const slot of slots) {
+        let val = 0;
+        if (slot.type === 'gold') val = slot.amount;
+        else if (slot.type === 'crystal') val = slot.amount * 1000; // Weight crystals higher
+        else val = 5000; // Assume items are high value
+        
+        if (val > maxVal) {
+            maxVal = val;
+            bestSlot = slot;
+        }
+    }
+
+    console.log("[*] Targeting best slot:", bestSlot);
+
+    // 5. THE EXPLOIT: Call the reward function directly with 0 cost.
+    // This bypasses the UI, the animation, the localStorage spin limit, and the gold check.
+    try {
+        console.log("[*] Forcing transaction with cost = 0...");
+        const result = await Player.wheelReward(bestSlot, -5000);
+        console.log("✅ SUCCESS! Reward granted:", result.text);
+        
+        // Force the game to update the UI to show your new balance
+        if (typeof Player.updateUI === 'function') {
+            Player.updateUI();
+        } else if (typeof updateUI === 'function') {
+            updateUI();
+        }
+    } catch (err) {
+        console.error("❌ EXPLOIT FAILED:", err.message);
+        console.log("Note: If it says 'Không đủ Gold', the Firebase rules might be enforcing a minimum cost server-side. Let me know.");
+    }
+})();
+
+convert this to tampermonkey 
